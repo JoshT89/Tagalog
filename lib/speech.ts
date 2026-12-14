@@ -1,69 +1,63 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import clips from "@/content/audio.json";
+import credits from "@/content/credits.json";
 
-/**
- * Audio uses the browser's built-in speech. We only ever use a Filipino voice.
- * If the browser has none, audio is switched off rather than read Tagalog in an
- * English voice, which would teach the wrong sounds.
- */
-export type VoiceStatus = "loading" | "ready" | "none" | "unsupported";
+export function recording(text: string) {
+  const key = text
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const parts = (clips as Record<string, string[]>)[key] ?? (Object.hasOwn(credits, key) ? [key] : null);
+  return parts && { url: "/audio/" + key + ".mp3", separate: parts.length > 1, parts };
+}
 
-let voice: SpeechSynthesisVoice | null = null;
-let status: VoiceStatus = "loading";
-let started = false;
+let audio: HTMLAudioElement | undefined;
+type Playback = { text: string; status: "playing" | "error" | "blocked" } | null;
+let state: Playback = null;
 const listeners = new Set<() => void>();
-
-const isFilipino = (v: SpeechSynthesisVoice) => /^(fil|tl)([-_]|$)/i.test(v.lang);
-
-function refresh() {
-  const voices = window.speechSynthesis.getVoices();
-  const found = voices.find(isFilipino) ?? null;
-  const next: VoiceStatus = found ? "ready" : voices.length > 0 ? "none" : status === "loading" ? "loading" : "none";
-  if (found !== voice || next !== status) {
-    voice = found;
-    status = next;
-    listeners.forEach((l) => l());
-  }
+function update(next: Playback) {
+  state = next;
+  listeners.forEach((l) => l());
 }
-
-function start() {
-  if (started) return;
-  started = true;
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    status = "unsupported";
-    return;
-  }
-  refresh();
-  window.speechSynthesis.addEventListener("voiceschanged", refresh);
-  // Some browsers never fire voiceschanged. Stop waiting after 2.5 seconds.
-  setTimeout(() => {
-    if (status === "loading") {
-      status = "none";
-      listeners.forEach((l) => l());
-    }
-  }, 2500);
+export function stop() {
+  audio?.pause();
+  audio = undefined;
+  update(null);
 }
-
-const subscribe = (l: () => void) => {
-  start();
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-
-export function useVoiceStatus(): VoiceStatus {
-  return useSyncExternalStore(subscribe, () => status, () => "loading" as VoiceStatus);
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
-
-export const voiceName = () => voice?.name ?? null;
+export const usePlayback = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => null,
+  );
 
 export function speak(text: string, slow = false) {
-  if (status !== "ready" || !voice) return false;
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[·→]/g, ","));
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = slow ? 0.65 : 0.9;
-  synth.speak(u);
-  return true;
+  stop();
+  const clip = recording(text);
+  if (!clip) return update({ text, status: "error" });
+  const player = new Audio(clip.url);
+  audio = player;
+  player.preservesPitch = true;
+  player.playbackRate = slow ? 0.75 : 1;
+  const failed = () => {
+    if (player === audio) update({ text, status: "error" });
+  };
+  player.onerror = failed;
+  player.onended = () => {
+    if (player === audio) stop();
+  };
+  update({ text, status: "playing" });
+  player.play().catch((error: unknown) => {
+    if (player !== audio) return;
+    if (error instanceof DOMException && error.name === "NotAllowedError") {
+      update({ text, status: "blocked" });
+    } else {
+      failed();
+    }
+  });
 }

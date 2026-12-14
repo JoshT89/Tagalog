@@ -2,13 +2,11 @@ import { level1 } from "./levels/level-1";
 import { level2 } from "./levels/level-2";
 import { level3 } from "./levels/level-3";
 import { level4 } from "./levels/level-4";
-import { level5 } from "./levels/level-5";
-import { level6 } from "./levels/level-6";
 import { dialogues } from "./dialogues";
 import type { Dialogue, Item, Lesson, Level } from "./types";
 
 /** To add a level, write it in content/levels/ and add it to this list. */
-export const levels: Level[] = [level1, level2, level3, level4, level5, level6];
+export const levels: Level[] = [level1, level2, level3, level4];
 export { dialogues };
 
 export const allLessons: Lesson[] = levels.flatMap((l) => l.lessons);

@@ -5,7 +5,7 @@ export type Item = {
   tl: string;
   /** English meaning. Must be unique enough to tell items apart in a quiz. */
   en: string;
-  /** Optional sound guide. CAPITALS = stressed syllable, ' = glottal stop (catch in the throat). */
+  /** Optional syllable breaks in Tagalog spelling. Listen to the clip for stress. */
   say?: string;
   /** Optional one-line usage note. */
   note?: string;

@@ -5,16 +5,27 @@ import { type Card, newCard, review, startOfDay } from "./srs";
 
 /** Everything saved on this device. Bump VERSION and migrate in load() if the shape changes. */
 export type State = {
-  version: 1;
+  version: 2;
   cards: Record<string, Card>;
   lessons: Record<string, { best: number; doneAt: number }>;
   dialogues: Record<string, { doneAt: number }>;
   streak: { count: number; lastDay: number };
   slowAudio: boolean;
+  saved: string[];
+  name: string;
 };
 
-const KEY = "tagalog-progress-v1";
-const fresh = (): State => ({ version: 1, cards: {}, lessons: {}, dialogues: {}, streak: { count: 0, lastDay: 0 }, slowAudio: false });
+const KEY = "salita-progress-v2";
+const fresh = (): State => ({
+  version: 2,
+  cards: {},
+  lessons: {},
+  dialogues: {},
+  streak: { count: 0, lastDay: 0 },
+  slowAudio: false,
+  saved: [],
+  name: "",
+});
 
 let state: State | null = null;
 const listeners = new Set<() => void>();
@@ -23,6 +34,12 @@ function load(): State {
   if (state) return state;
   try {
     const raw = localStorage.getItem(KEY);
+    const legacy = !raw && localStorage.getItem("tagalog-progress-v1");
+    if (legacy) {
+      const { streak, slowAudio } = JSON.parse(legacy);
+      state = { ...fresh(), streak, slowAudio };
+      return state!;
+    }
     state = raw ? { ...fresh(), ...(JSON.parse(raw) as State) } : fresh();
   } catch {
     state = fresh();
@@ -71,19 +88,30 @@ export const actions = {
     const now = Date.now();
     update((s) => {
       const cards = { ...s.cards };
-      for (const id of itemIds) if (!cards[id]) cards[id] = newCard(id, now, missedIds.includes(id));
+      for (const id of itemIds) {
+        const missed = missedIds.includes(id);
+        if (!cards[id]) cards[id] = newCard(id, now, missed);
+        else if (missed) cards[id] = { ...cards[id], due: now };
+      }
       const prev = s.lessons[lessonId];
       return {
         ...s,
         cards,
-        lessons: { ...s.lessons, [lessonId]: { best: Math.max(prev?.best ?? 0, score), doneAt: prev?.doneAt ?? now } },
+        lessons: {
+          ...s.lessons,
+          [lessonId]: { best: Math.max(prev?.best ?? 0, score), doneAt: prev?.doneAt ?? now },
+        },
         streak: touchStreak(s, now),
       };
     });
   },
   completeDialogue(id: string) {
     const now = Date.now();
-    update((s) => ({ ...s, dialogues: { ...s.dialogues, [id]: { doneAt: s.dialogues[id]?.doneAt ?? now } }, streak: touchStreak(s, now) }));
+    update((s) => ({
+      ...s,
+      dialogues: { ...s.dialogues, [id]: { doneAt: s.dialogues[id]?.doneAt ?? now } },
+      streak: touchStreak(s, now),
+    }));
   },
   grade(cardId: string, quality: number) {
     const now = Date.now();
@@ -95,6 +123,12 @@ export const actions = {
   },
   setSlowAudio(slowAudio: boolean) {
     update((s) => ({ ...s, slowAudio }));
+  },
+  bookmark(id: string) {
+    update((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((k) => k !== id) : [...s.saved, id] }));
+  },
+  setName(name: string) {
+    update((s) => ({ ...s, name }));
   },
   reset() {
     update(() => fresh());

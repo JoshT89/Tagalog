@@ -1,110 +1,132 @@
 "use client";
 import Link from "next/link";
-import { Check } from "lucide-react";
-import { getDialogue, getLesson, levels } from "@/content";
-import { Button } from "@/components/ui/button";
-import { VoiceBanner } from "@/components/audio";
-import { MiniWindow } from "@/components/capiz";
+import {
+  ArrowRight,
+  Clock3,
+  Heart,
+  Headphones,
+  ChevronRight,
+  BookOpen,
+  CheckCircle2,
+  Repeat2,
+} from "lucide-react";
+import { allItems, allLessons, getLesson, getDialogue, path } from "@/content";
 import { Loading } from "@/components/player-chrome";
+import { PathList } from "@/components/path";
+import { Save, Sound } from "@/components/audio";
 import { dueCards, hrefFor, nextNode } from "@/lib/progress";
 import { useNow } from "@/lib/clock";
-import { startOfDay } from "@/lib/srs";
-import { currentStreak, useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
+import { useStore } from "@/lib/store";
 
-function greeting(hour: number) {
-  if (hour < 12) return { tl: "Magandang umaga!", en: "Good morning" };
-  if (hour < 18) return { tl: "Magandang hapon!", en: "Good afternoon" };
-  return { tl: "Magandang gabi!", en: "Good evening" };
-}
-
+const love = ["Mahal kita.", "Ang ganda mo!", "Mahal din kita.", "Ingat!", "Para sa iyo.", "Mahal ko", "Yakap"];
 export default function Dashboard() {
   const store = useStore();
   const now = useNow();
   if (!store) return <Loading />;
-  const today = startOfDay(now);
-  const hello = greeting(new Date(now).getHours());
   const due = dueCards(store, now).length;
   const next = nextNode(store);
-  const words = Object.keys(store.cards).length;
-  const streak = currentStreak(store, now);
-  const studiedToday = store.streak.lastDay === today;
-  const lessonToday =
-    Object.values(store.lessons).some((l) => l.doneAt >= today) || Object.values(store.dialogues).some((d) => d.doneAt >= today);
-
-  const nextTitle = next ? (next.kind === "lesson" ? getLesson(next.id)?.title : `Conversation: ${getDialogue(next.id)?.title}`) : null;
-  const steps = [
-    { label: due > 0 ? `Review ${due} ${due === 1 ? "card" : "cards"}` : words === 0 ? "Review (nothing yet)" : "Review: all caught up", href: "/review", done: due === 0, skip: words === 0 },
-    { label: next ? `${next.kind === "lesson" ? "New lesson" : "Level conversation"}: ${nextTitle}` : "All lessons finished", href: next ? hrefFor(next) : "/learn", done: lessonToday || !next, skip: false },
-  ];
-  const first = steps.find((s) => !s.done && !s.skip);
-
+  const lesson = next && getLesson(next.id);
+  const title = lesson?.title ?? (next && getDialogue(next.id)?.title);
+  const n = next ? path.indexOf(next) : 0;
+  const completed = Object.keys(store.lessons).length;
+  const date = new Date(now);
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const word = allItems.find((i) => i.tl === love[completed ? day % love.length : 0])!;
   return (
-    <div>
-      <header>
-        <p className="tl text-[2.75rem] font-extrabold leading-none sm:text-6xl">{hello.tl}</p>
-        <p className="mt-2 text-muted-foreground">{hello.en}. About 12 minutes today.</p>
-      </header>
-
-      <div className="mt-5"><VoiceBanner /></div>
-
-      <section aria-labelledby="today" className="mt-2 rounded-md border-2 border-foreground bg-card p-4">
-        <h2 id="today" className="text-xl font-bold">Today&apos;s session</h2>
-        <ol className="mt-3 grid gap-2">
-          {steps.map((s, i) => (
-            <li key={i}>
-              <Link href={s.href} className={cn("flex items-center gap-3 rounded-sm py-1.5", s.done && "text-muted-foreground")}>
-                <span
-                  className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold",
-                    s.done && !s.skip ? "border-leaf bg-leaf text-background" : "border-foreground/70",
-                  )}
-                >
-                  {s.done && !s.skip ? <Check className="size-4" aria-label="Done" /> : i + 1}
-                </span>
-                <span className="font-medium">{s.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        {first ? (
-          <Button asChild size="lg" className="mt-4 h-14 w-full text-lg font-bold">
-            <Link href={first.href}>{studiedToday ? "Continue" : "Start"}</Link>
-          </Button>
-        ) : (
-          <p className="mt-4 font-medium text-leaf">Done for today. Come back tomorrow, or do an extra lesson.</p>
-        )}
-      </section>
-
-      <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
-        {[
-          { k: "Day streak", v: streak },
-          { k: "Words learned", v: words },
-          { k: "Due now", v: due },
-        ].map((s) => (
-          <div key={s.k} className="rounded-md bg-secondary px-2 py-3">
-            <dd className="font-display text-3xl font-extrabold leading-none">{s.v}</dd>
-            <dt className="mt-1 text-sm text-muted-foreground">{s.k}</dt>
-          </div>
-        ))}
-      </dl>
-
-      <section aria-labelledby="levels" className="mt-8">
-        <div className="flex items-baseline justify-between">
-          <h2 id="levels" className="text-xl font-bold">Levels</h2>
-          <Link href="/learn" className="text-sm font-medium underline underline-offset-4">All lessons</Link>
-        </div>
-        <ul className="mt-3 grid gap-3">
-          {levels.map((level) => (
-            <li key={level.id} className="flex items-center justify-between gap-3">
-              <span className="font-medium">
-                <span className="text-muted-foreground">{level.id}</span> {level.title}
+    <>
+      <section className="hero">
+        <div className="hero-content">
+          <p className="eyebrow">
+            <span /> Tagalog <b>•</b> Beginner
+          </p>
+          <h1 lang="tl">Kumusta{store.name.trim() ? ", " + store.name.trim() : ""}!</h1>
+          <p>
+            {!next ? (
+              "You’ve finished the course. Keep practising!"
+            ) : n === 0 ? (
+              "Let’s start with your first Tagalog greetings."
+            ) : (
+              <>
+                Up next <strong>· {title}</strong>
+              </>
+            )}
+          </p>
+          <div className="hero-actions">
+            <Link className="cta" href={next ? hrefFor(next) : "/review"}>
+              {next
+                ? n === 0
+                  ? "Start lesson"
+                  : lesson
+                    ? "Continue learning"
+                    : "Start conversation"
+                : "Practice"}
+              <ArrowRight size={21} />
+            </Link>
+            {next && (
+              <span>
+                <Clock3 size={17} />
+                {lesson ? "5" : "3"} min
               </span>
-              <MiniWindow level={level} state={store} />
-            </li>
-          ))}
-        </ul>
+            )}
+          </div>
+        </div>
       </section>
-    </div>
+      <div className="homegrid">
+        <section>
+          <div className="section-title">
+            <h2>Your learning path</h2>
+            <Link href="/learn">
+              All lessons <ArrowRight size={17} />
+            </Link>
+          </div>
+          <PathList nodes={path.slice(n, n + 4)} store={store} />
+        </section>
+        <aside>
+          <section className="love">
+            <div className="flex items-center justify-between">
+              <p className="eyebrow flex items-center gap-2">
+                <Heart size={17} fill="currentColor" />
+                For your girlfriend
+              </p>
+              <Save item={word} />
+            </div>
+            <svg className="letter" viewBox="0 0 110 91" aria-hidden>
+              <g transform="rotate(13 54 54)" stroke="#d55961" strokeWidth="2" strokeLinejoin="round">
+                <rect x="19" y="30" width="71" height="47" rx="6" fill="#fff8ec" />
+                <path d="M20 74l34-27 35 27M20 33l34 27 35-27" fill="#ffe3d8" />
+                <path fill="#fa6567" d="M54 65c-31-18-7-28 0-17 7-11 31-1 0 17Z" />
+              </g>
+              <path fill="#ec6268" d="M77 26c-20-10-6-18-1-11 4-8 17-3 1 11ZM94 37c-8-10 1-11 2-6 5-4 10 2-2 6Z" />
+              <path stroke="#ea8a69" strokeWidth="3" strokeLinecap="round" d="M16 24l-6-2m10-5-4-5m11 2V8" />
+            </svg>
+            <h2 lang="tl">{word.tl}</h2>
+            <p>{word.en}</p>
+            <Sound text={word.tl} waveform />
+            <Link href="/phrasebook#love">
+              More sweet phrases <ChevronRight size={17} />
+            </Link>
+          </section>
+          <section className="stats">
+            <h2>Your progress</h2>
+            <p>
+              <BookOpen />
+              Lessons completed{" "}
+              <b>
+                {completed} / {allLessons.length}
+              </b>
+            </p>
+            <p>
+              <CheckCircle2 />
+              Words & phrases <b>{Object.keys(store.cards).length}</b>
+            </p>
+            <Link href="/review">
+              {due ? <Repeat2 /> : <Headphones />}
+              {due ? due + " due for review" : "Listening practice"}
+              <ChevronRight />
+            </Link>
+          </section>
+        </aside>
+      </div>
+    </>
   );
 }

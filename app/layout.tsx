@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Nav } from "@/components/nav";
 
 export const metadata: Metadata = {
-  title: "Tagalog, araw-araw",
+  title: "Salita · Learn Tagalog",
   description: "Learn conversational Tagalog in short daily sessions.",
 };
 
@@ -18,10 +18,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full">
         <ThemeProvider>
-          <main className="mx-auto w-full max-w-xl px-4 pb-28 pt-6">{children}</main>
           <Suspense fallback={null}>
             <Nav />
           </Suspense>
+          <main className="wrap">{children}</main>
         </ThemeProvider>
       </body>
     </html>

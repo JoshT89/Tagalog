@@ -41,9 +41,15 @@ export const wordCount = (item: Item) => item.tl.trim().split(/\s+/).length;
 function distractors(item: Item, pool: Item[], field: "tl" | "en", n = 3): string[] {
   const seen = new Set([norm(item[field])]);
   const wc = wordCount(item);
-  const ranked = shuffle(pool.filter((p) => p.id !== item.id && norm(p.en) !== norm(item.en) && norm(p.tl) !== norm(item.tl))).sort(
-    (a, b) => Math.abs(wordCount(a) - wc) - Math.abs(wordCount(b) - wc),
-  );
+  const ranked = shuffle(
+    pool.filter(
+      (p) =>
+        p.id !== item.id &&
+        ![p.tl, item.tl].every((t) => /^Kumusta( ka)?\?$/.test(t)) &&
+        norm(p.en) !== norm(item.en) &&
+        norm(p.tl) !== norm(item.tl),
+    ),
+  ).sort((a, b) => Math.abs(wordCount(a) - wc) - Math.abs(wordCount(b) - wc));
   const out: string[] = [];
   for (const p of ranked) {
     const k = norm(p[field]);
@@ -57,7 +63,13 @@ function distractors(item: Item, pool: Item[], field: "tl" | "en", n = 3): strin
 
 export function makeChoice(item: Item, dir: "tl-en" | "en-tl", pool: Item[]): Exercise {
   const field = dir === "tl-en" ? "en" : "tl";
-  return { kind: "choice", item, dir, answer: item[field], options: shuffle([item[field], ...distractors(item, pool, field)]) };
+  return {
+    kind: "choice",
+    item,
+    dir,
+    answer: item[field],
+    options: shuffle([item[field], ...distractors(item, pool, field)]),
+  };
 }
 
 export function makeListen(item: Item, pool: Item[]): Exercise {
@@ -66,7 +78,10 @@ export function makeListen(item: Item, pool: Item[]): Exercise {
 
 const NAME = /^(Ana|Carlo|London|Maynila|Sam|Tagalog|Nanay)\b/;
 export function tokens(tl: string): string[] {
-  const t = tl.replace(/[.?!,]/g, "").trim().split(/\s+/);
+  const t = tl
+    .replace(/[.?!,]/g, "")
+    .trim()
+    .split(/\s+/);
   if (t.length && !NAME.test(t[0])) t[0] = t[0].toLowerCase();
   return t;
 }

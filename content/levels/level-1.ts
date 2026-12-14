@@ -2,207 +2,167 @@ import { lesson, type Level } from "../types";
 
 export const level1: Level = {
   id: 1,
-  title: "Sounds and politeness",
-  blurb: "Say words the way they're written, greet people, and show respect with po.",
+  title: "First conversations",
+  blurb: "Go from hello to a short call with someone you love.",
   dialogueId: "d1",
   lessons: [
     lesson(
       "1-1",
-      "The five vowels",
-      "Read any Tagalog word aloud.",
+      "Saying hello",
+      "Greet her at any time of day.",
       [
         {
-          title: "Five vowels, one sound each",
-          examples: [
-            { tl: "a · e · i · o · u", en: "ah · eh · ee · oh · oo" },
-            { tl: "mesa", en: "table: MEH-sa" },
-          ],
-          body: "Tagalog spelling is regular. Each vowel has one sound, and every letter is pronounced. There are no silent letters and no tones.",
-        },
-        {
-          title: "Two vowels = two beats",
-          examples: [{ tl: "ilaw", en: "light: I-law" }],
-          body: "When vowels sit next to each other, say each one separately. Don't blend them the way English does.",
+          title: "Listen for the part that changes",
+          body: "Magandang comes from maganda (beautiful). Keep the first word and change the time of day. Listen to each greeting, then try it without looking.",
         },
       ],
       [
-        ["aso", "dog", { say: "A-so" }],
-        ["ilaw", "light", { say: "I-law" }],
-        ["ulo", "head", { say: "U-lo" }],
-        ["mesa", "table", { say: "ME-sa" }],
-        ["tubig", "water", { say: "TU-big" }],
-        ["bata", "child", { say: "BA-ta'" }],
+        [
+          "Kumusta?",
+          "How are you?",
+          {
+            say: "ku-mus-ta",
+            alt: ["Kamusta?"],
+            note: "A friendly way to open a chat. It can also mean “Hi!” You’ll hear kamusta too.",
+          },
+        ],
+        [
+          "Magandang umaga!",
+          "Good morning!",
+          {
+            say: "ma-gan-dang u-ma-ga",
+            note: "Umaga means morning. The last sound of magandang is the ng in “sing”.",
+          },
+        ],
+        [
+          "Magandang hapon!",
+          "Good afternoon!",
+          { say: "ma-gan-dang ha-pon", note: "Hapon means afternoon. Say the h gently, as in “home”." },
+        ],
+        [
+          "Magandang gabi!",
+          "Good evening!",
+          {
+            say: "ma-gan-dang ga-bi",
+            note: "Say this when you greet someone in the evening. It’s a greeting, not a bedtime wish.",
+          },
+        ],
       ],
     ),
     lesson(
       "1-2",
-      "Tricky sounds: ng and mga",
-      "Handle the sounds and spellings English doesn't have.",
+      "How are you?",
+      "Ask how she is and return the question.",
       [
         {
-          title: "ng is one sound",
-          examples: [
-            { tl: "ngiti", en: "smile" },
-            { tl: "langit", en: "sky: LA-ngit" },
-          ],
-          body: "ng is the sound at the end of “sing”. Tagalog also uses it at the start of words. Practise by saying “sing-ing” slowly, then drop the “si”.",
-        },
-        {
-          title: "Two words that aren't said as written",
-          examples: [
-            { tl: "ng", en: "said “nang”" },
-            { tl: "mga", en: "said “ma-NGA”" },
-          ],
-          body: "These two tiny words are abbreviations. ng links words (roughly “of”). mga goes before a noun to make it plural: bata = child, mga bata = children.",
-        },
-        {
-          title: "Stress and the catch in the throat",
-          examples: [
-            { tl: "basa (BA-sa)", en: "read" },
-            { tl: "basa (ba-SA')", en: "wet" },
-          ],
-          body: "Where you put the stress can change the meaning, and some words end in a glottal stop: a small catch in the throat, like the break in “uh-oh”. Neither is written in normal spelling, so this app shows a sound guide: CAPITALS for stress, ' for the catch.",
+          title: "Your first back-and-forth",
+          body: "Ka and ikaw both refer to one person you’re talking to. Use ka after kumusta. When “you” is a question by itself, use ikaw.",
         },
       ],
       [
-        ["ngiti", "smile", { say: "ngi-TI'" }],
-        ["ngipin", "tooth", { say: "NGI-pin" }],
-        ["langit", "sky", { say: "LA-ngit" }],
-        ["pangalan", "name", { say: "pa-NGA-lan" }],
-        ["tanong", "question", { say: "ta-NONG" }],
-        ["mga bata", "children", { say: "ma-NGA BA-ta'" }],
+        [
+          "Kumusta ka?",
+          "How are you? (one person)",
+          {
+            alt: ["Kamusta ka?"],
+            note: "Use this with someone you’re close to. Ka makes the person you’re asking explicit.",
+          },
+        ],
+        ["Mabuti naman.", "I’m doing fine.", { note: "A common reply. Naman makes this sound conversational." }],
+        ["Ikaw?", "And you?", { note: "After answering, ask the question back with this one word." }],
+        ["Ako rin.", "Me too.", { note: "Ako means “I”. Use this when you feel the same way." }],
       ],
     ),
     lesson(
       "1-3",
-      "Greetings",
-      "Greet someone at any time of day and ask how they are.",
+      "Thank you & goodbye",
+      "Thank her and end a call warmly.",
       [
         {
-          title: "Good + time of day",
-          examples: [
-            { tl: "Magandang umaga.", en: "Good morning." },
-            { tl: "Magandang gabi.", en: "Good evening." },
-          ],
-          body: "Magandang means “beautiful”. Tagalog greetings literally say “beautiful morning”, “beautiful evening”. Swap the last word to change the time of day.",
-        },
-        {
-          title: "Kumusta",
-          examples: [
-            { tl: "Kumusta ka?", en: "How are you?" },
-            { tl: "Mabuti naman. Ikaw?", en: "I'm fine. And you?" },
-          ],
-          body: "Kumusta comes from Spanish “¿cómo está?”. It works as both “hello” and “how are you”. You will also see it spelled kamusta.",
+          title: "A warm way to sign off",
+          body: "Paalam means goodbye. With someone close, a quick Ingat! (Take care!) often sounds more relaxed.",
         },
       ],
       [
-        ["Kumusta ka?", "How are you?", { alt: ["Kamusta ka?"] }],
-        ["Mabuti naman.", "I'm fine."],
-        ["Ikaw?", "And you?"],
-        ["Magandang umaga.", "Good morning."],
-        ["Magandang hapon.", "Good afternoon."],
-        ["Magandang gabi.", "Good evening."],
+        [
+          "Salamat!",
+          "Thank you!",
+          { say: "sa-la-mat", note: "Listen for the longer middle syllable. Use this for everyday thanks." },
+        ],
+        [
+          "Walang anuman.",
+          "You’re welcome.",
+          { say: "wa-lang a-nu-man", note: "Say this when someone thanks you." },
+        ],
+        [
+          "Ingat!",
+          "Take care!",
+          { say: "i-ngat", note: "Try saying this as she leaves for work. The ng stays together." },
+        ],
+        [
+          "Paalam.",
+          "Goodbye.",
+          { say: "pa-a-lam", note: "Give both a sounds a beat. This can sound more final than Ingat!" },
+        ],
       ],
     ),
     lesson(
       "1-4",
-      "Po and opo",
-      "Speak respectfully to elders and strangers.",
+      "Sweet things to say",
+      "Tell her you love her and say it back.",
       [
         {
-          title: "Add po to show respect",
-          examples: [
-            { tl: "Magandang umaga po.", en: "Good morning (respectful)." },
-            { tl: "Opo.", en: "Yes (respectful)." },
-          ],
-          body: "po has no English translation. It marks respect, a bit like “sir” or “ma'am” but far more common. opo is the respectful “yes”.",
-        },
-        {
-          title: "ka becomes kayo",
-          examples: [
-            { tl: "Kumusta ka?", en: "How are you? (friend)" },
-            { tl: "Kumusta po kayo?", en: "How are you? (elder)" },
-          ],
-          body: "With po, switch “you” from ka to kayo. kayo is also the word for “you” when talking to more than one person.",
-        },
-        {
-          culture: true,
-          title: "Who gets po?",
-          body: "Use po with anyone older than you, with strangers, and with people serving you or in authority. Don't use it with friends your own age or with children. If in doubt, use it: too polite is never a problem.",
-        },
-        {
-          culture: true,
-          title: "Mano po",
-          body: "When greeting grandparents and older relatives, many families do the mano: you take the elder's hand and touch the back of it to your forehead, saying “Mano po.” It asks for their blessing. Follow the family's lead on whether they do it.",
+          title: "Learn kita as a pair",
+          body: "In Mahal kita, kita carries both “I” and “you”. Learn the two words together. To say “too”, slip din between them.",
         },
       ],
       [
-        ["Opo.", "Yes (respectful)."],
-        ["kayo", "you (respectful, or more than one person)", { say: "ka-YO" }],
-        ["Kumusta po kayo?", "How are you? (respectful)", { alt: ["Kamusta po kayo?"] }],
-        ["Magandang umaga po.", "Good morning (respectful)."],
-        ["Mabuti naman po.", "I'm fine (respectful)."],
-        ["Mano po.", "Said when taking an elder's hand to your forehead"],
+        [
+          "Mahal kita.",
+          "I love you.",
+          {
+            say: "ma-hal ki-ta",
+            note: "Give the last syllable of each word a little more emphasis. Try saying it as one smooth phrase.",
+          },
+        ],
+        [
+          "Mahal din kita.",
+          "I love you too.",
+          {
+            note: "Din means “too” here. It follows the l in mahal. After a vowel, as in ako rin, you’ll often hear rin.",
+          },
+        ],
+        [
+          "Mahal ko",
+          "My love",
+          { note: "A term of affection. Ko means “my” here. Try it at the end of a greeting." },
+        ],
+        [
+          "Ang ganda mo!",
+          "You’re so beautiful!",
+          { note: "Ganda means beauty. The pattern Ang … mo! makes this a compliment." },
+        ],
       ],
     ),
     lesson(
       "1-5",
-      "Thank you, sorry, take care",
-      "Handle the small courtesies.",
+      "Simple replies",
+      "Answer a question or ask for a moment.",
       [
         {
-          title: "Salamat",
-          examples: [
-            { tl: "Maraming salamat po.", en: "Thank you very much (respectful)." },
-            { tl: "Walang anuman.", en: "You're welcome." },
-          ],
-          body: "marami means “many”: “many thanks”. Walang anuman literally means “it's nothing”.",
-        },
-        {
-          title: "Sige",
-          examples: [{ tl: "Sige, ingat ka!", en: "Okay, take care!" }],
-          body: "sige means “okay”, “go ahead” or “sure”. People also use it to end a conversation. “Sige, ingat” is a far more common goodbye than the textbook word paalam.",
+          title: "Two beats for yes",
+          body: "The two o sounds in oo are separate. Listen slowly, then repeat. Hindi can mean “no” on its own, or “not” in a longer answer.",
         },
       ],
       [
-        ["Salamat.", "Thank you.", { say: "sa-LA-mat" }],
-        ["Maraming salamat po.", "Thank you very much (respectful)."],
-        ["Walang anuman.", "You're welcome."],
-        ["Pasensya na.", "Sorry.", { note: "For small things: being late, bumping into someone." }],
-        ["Sige.", "Okay.", { say: "SI-ge" }],
-        ["Ingat ka.", "Take care."],
-      ],
-    ),
-    lesson(
-      "1-6",
-      "Yes, no, and “I don't understand”",
-      "Answer simply and ask for help when you're lost.",
-      [
-        {
-          title: "Oo and hindi",
-          examples: [
-            { tl: "Oo.", en: "Yes: O-o, two beats" },
-            { tl: "Hindi po.", en: "No (respectful)." },
-          ],
-          body: "oo is casual “yes”; you already know the respectful one, opo. hindi is “no” and “not”. Add po to soften it for elders.",
-        },
-        {
-          title: "Your survival phrases",
-          examples: [
-            { tl: "Hindi ko maintindihan.", en: "I don't understand." },
-            { tl: "Pakiulit po.", en: "Please repeat that." },
-          ],
-          body: "Learn these as whole chunks for now. paki- at the start of a word means “please do this”.",
-        },
-      ],
-      [
-        ["Oo.", "Yes.", { say: "O-o" }],
-        ["Hindi.", "No.", { say: "hin-DI'" }],
-        ["Hindi po.", "No (respectful)."],
-        ["Hindi ko alam.", "I don't know."],
-        ["Hindi ko maintindihan.", "I don't understand."],
-        ["Pakiulit po.", "Please repeat that."],
-        ["Konti lang.", "Just a little.", { alt: ["Kaunti lang."], note: "A good answer to “Do you speak Tagalog?”" }],
+        ["Oo.", "Yes.", { say: "o-o", note: "Use this casual yes with your girlfriend or a friend." }],
+        ["Hindi.", "No.", { say: "hin-di", note: "Listen for the quick stop at the end when said on its own." }],
+        [
+          "Hindi ko alam.",
+          "I don’t know.",
+          { note: "Alam refers to knowing something. Keep ko between hindi and alam." },
+        ],
+        ["Sandali.", "Just a moment.", { note: "A short way to ask someone to wait." }],
       ],
     ),
   ],

@@ -5,10 +5,10 @@ import { getDialogue, path } from "@/content";
 import type { Dialogue, Option, Turn } from "@/content/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AudioButton, VoiceBanner } from "@/components/audio";
+import { AudioButton } from "@/components/audio";
 import { Loading, PlayerBar } from "@/components/player-chrome";
 import { matches, shuffle } from "@/lib/exercises";
-import { hrefFor, isUnlocked } from "@/lib/progress";
+import { hrefFor } from "@/lib/progress";
 import { speak } from "@/lib/speech";
 import { actions, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -17,15 +17,21 @@ export function TalkClient({ dialogueId }: { dialogueId: string }) {
   const store = useStore();
   const dialogue = getDialogue(dialogueId);
   if (!store) return <Loading />;
-  if (!dialogue || !isUnlocked("dialogue", dialogue.id, store))
+  if (!dialogue)
     return (
       <div className="py-16 text-center">
-        <h1 className="text-2xl font-bold">{dialogue ? "This conversation is still locked" : "That conversation doesn't exist"}</h1>
-        {dialogue && <p className="mt-2 text-muted-foreground">Finish every lesson in Level {dialogue.level} first.</p>}
-        <Button asChild className="mt-6"><Link href="/learn">Back to lessons</Link></Button>
+        <h1 className="text-2xl font-bold">Conversation unavailable</h1>
+
+        <Button asChild className="mt-6">
+          <Link href="/learn">Back to lessons</Link>
+        </Button>
       </div>
     );
-  return <Conversation key={dialogue.id} dialogue={dialogue} />;
+  return (
+    <div className="study">
+      <Conversation key={dialogue.id} dialogue={dialogue} />
+    </div>
+  );
 }
 
 type Said = { who: "them" | "you"; tl: string; en: string };
@@ -57,11 +63,13 @@ function Conversation({ dialogue }: { dialogue: Dialogue }) {
     return (
       <div>
         <PlayerBar value={0} exitHref="/learn" label="Conversation progress" />
-        <VoiceBanner />
-        <p className="text-sm font-medium text-muted-foreground">Level {dialogue.level} conversation</p>
+
+        <p className="text-sm font-medium text-muted-foreground">Unit {dialogue.level} conversation</p>
         <h1 className="mt-1 text-4xl font-extrabold">{dialogue.title}</h1>
         <p className="mt-4 text-lg">{dialogue.scene}</p>
-        <p className="mt-4 text-muted-foreground">Pick or type your replies. If one is wrong, you&apos;ll see why and can try again.</p>
+        <p className="mt-4 text-muted-foreground">
+          Pick or type your replies. If one is wrong, you&apos;ll see why and can try again.
+        </p>
         <Button
           size="lg"
           className="mt-8 h-14 w-full text-lg font-bold"
@@ -116,10 +124,10 @@ function Conversation({ dialogue }: { dialogue: Dialogue }) {
           <div className="mt-6 grid gap-3">
             {nextUp && (
               <Button asChild size="lg" className="h-14 text-lg font-bold">
-                <Link href={hrefFor(nextUp)}>Start the next level</Link>
+                <Link href={hrefFor(nextUp)}>Start the next unit</Link>
               </Button>
             )}
-            <Button asChild variant="outline" size="lg" className="h-12 border-2 border-foreground/80 text-base">
+            <Button asChild variant="outline" size="lg" className="h-12 border-2 border-border text-base">
               <Link href="/">Back to today</Link>
             </Button>
           </div>
@@ -133,16 +141,25 @@ function Bubble({ said, partner }: { said: Said; partner: string }) {
   const [showEn, setShowEn] = useState(said.who === "you");
   const them = said.who === "them";
   return (
-    <li className={cn("pop max-w-[88%] rounded-md border-2 p-3", them ? "border-foreground bg-card" : "ml-auto border-transparent bg-primary text-primary-foreground")}>
+    <li
+      className={cn(
+        "pop max-w-[88%] rounded-md border-2 p-3",
+        them ? "border-foreground bg-card" : "ml-auto border-transparent bg-primary text-primary-foreground",
+      )}
+    >
       <p className="text-sm font-semibold opacity-80">{them ? partner : "You"}</p>
       <div className="flex items-start gap-3">
         <p className="tl text-xl leading-snug">{said.tl}</p>
-        {them && <AudioButton text={said.tl} className="ml-auto size-9" />}
+        <AudioButton text={said.tl} className="ml-auto" />
       </div>
       {showEn ? (
         <p className="mt-1 text-sm opacity-80">{said.en}</p>
       ) : (
-        <button type="button" className="mt-1 text-sm underline underline-offset-4" onClick={() => setShowEn(true)}>
+        <button
+          type="button"
+          className="mt-1 text-sm underline underline-offset-4"
+          onClick={() => setShowEn(true)}
+        >
           Show English
         </button>
       )}
@@ -150,7 +167,13 @@ function Bubble({ said, partner }: { said: Said; partner: string }) {
   );
 }
 
-function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSaid: (said: Said, firstTry: boolean) => void }) {
+function YourTurn({
+  turn,
+  onSaid,
+}: {
+  turn: Extract<Turn, { who: "you" }>;
+  onSaid: (said: Said, firstTry: boolean) => void;
+}) {
   const [options] = useState<Option[]>(() => ("options" in turn ? shuffle(turn.options) : []));
   const [tried, setTried] = useState<string[]>([]);
   const [picked, setPicked] = useState<Option | null>(null);
@@ -178,7 +201,7 @@ function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSai
                   if (!o.correct) setTried([...tried, o.tl]);
                 }}
                 className={cn(
-                  "tl min-h-14 rounded-md border-2 border-foreground/80 bg-card px-4 py-3 text-left text-lg enabled:hover:bg-secondary",
+                  "tl min-h-14 rounded-md border-2 border-border bg-card px-4 py-3 text-left text-lg enabled:hover:bg-secondary",
                   isPicked && o.correct && "border-leaf bg-leaf/15",
                   wrong && "border-destructive/60 opacity-60",
                 )}
@@ -189,14 +212,27 @@ function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSai
           })}
         </div>
         {picked && (
-          <div role="status" className={cn("pop mt-4 rounded-md border-2 p-3", picked.correct ? "border-leaf bg-leaf/10" : "border-destructive bg-destructive/10")}>
+          <div
+            role="status"
+            className={cn(
+              "pop mt-4 rounded-md border-2 p-3",
+              picked.correct ? "border-leaf bg-leaf/10" : "border-destructive bg-destructive/10",
+            )}
+          >
             <p className={cn("font-display text-lg font-bold", picked.correct ? "text-leaf" : "text-destructive")}>
               {picked.correct ? "Tama! Correct." : "Not that one."}
             </p>
-            <p className="text-sm text-muted-foreground">“{picked.tl}” = {picked.en}</p>
+            <p className="text-sm text-muted-foreground">
+              “{picked.tl}” = {picked.en}
+            </p>
             <p className="mt-1">{picked.why}</p>
             {picked.correct ? (
-              <Button autoFocus size="lg" className="mt-3 h-12 w-full text-base font-semibold" onClick={() => onSaid({ who: "you", tl: picked.tl, en: picked.en }, tried.length === 0)}>
+              <Button
+                autoFocus
+                size="lg"
+                className="mt-3 h-12 w-full text-base font-semibold"
+                onClick={() => onSaid({ who: "you", tl: picked.tl, en: picked.en }, tried.length === 0)}
+              >
                 Continue
               </Button>
             ) : (
@@ -237,10 +273,15 @@ function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSai
           lang="tl"
           aria-label="Your reply in Tagalog"
           placeholder="Type in Tagalog"
-          className="tl h-14 border-2 border-foreground/80 bg-card text-xl md:text-xl"
+          className="tl h-14 border-2 border-border bg-card text-xl md:text-xl"
         />
         {!finished && (
-          <Button type="submit" size="lg" className="mt-3 h-12 w-full text-base font-semibold" disabled={!typed.trim()}>
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-3 h-12 w-full text-base font-semibold"
+            disabled={!typed.trim()}
+          >
             Send
           </Button>
         )}
@@ -251,8 +292,19 @@ function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSai
         </p>
       )}
       {finished && (
-        <div role="status" className={cn("pop mt-4 rounded-md border-2 p-3", typedState === "right" ? "border-leaf bg-leaf/10" : "border-destructive bg-destructive/10")}>
-          <p className={cn("font-display text-lg font-bold", typedState === "right" ? "text-leaf" : "text-destructive")}>
+        <div
+          role="status"
+          className={cn(
+            "pop mt-4 rounded-md border-2 p-3",
+            typedState === "right" ? "border-leaf bg-leaf/10" : "border-destructive bg-destructive/10",
+          )}
+        >
+          <p
+            className={cn(
+              "font-display text-lg font-bold",
+              typedState === "right" ? "text-leaf" : "text-destructive",
+            )}
+          >
             {typedState === "right" ? "Tama! Correct." : "Here's one good answer."}
           </p>
           <p className="tl mt-1 text-xl">{turn.model}</p>
@@ -262,7 +314,12 @@ function YourTurn({ turn, onSaid }: { turn: Extract<Turn, { who: "you" }>; onSai
             autoFocus
             size="lg"
             className="mt-3 h-12 w-full text-base font-semibold"
-            onClick={() => onSaid({ who: "you", tl: typedState === "right" ? typed.trim() : turn.model, en: turn.modelEn }, typedState === "right" && tried.length === 0)}
+            onClick={() =>
+              onSaid(
+                { who: "you", tl: turn.model, en: turn.modelEn },
+                typedState === "right" && tried.length === 0,
+              )
+            }
           >
             Continue
           </Button>
